@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+*.db
+*.db-wal
+*.db-shm
+.scratch/
+# vendor license tool: the production private key and the licenses issued to customers never belong in the repo (the DEV key in dev-keys/ is the only exception)
+tools/license-issuer/keys/
+tools/license-issuer/issued/
+*.lic
+__pycache__/

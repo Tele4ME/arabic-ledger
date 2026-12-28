@@ -1,0 +1,55 @@
+{
+  "name": "arabic-ledger",
+  "version": "0.26.0",
+  "description": "Offline-first Arabic ERP/accounting desktop app (Electron + React + SQLite) — multi-company, multi-branch, optional sync",
+  "main": "dist/main/main.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"npm:dev:main\"",
+    "dev:main": "wait-on tcp:5173 && tsc -p tsconfig.main.json && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "build": "tsc -p tsconfig.main.json && vite build",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "vitest run",
+    "dist": "npm run check:license-key && npm run build && electron-builder",
+    "check:license-key": "node scripts/check-license-key.mjs",
+    "license": "node tools/license-issuer/license-tool.mjs",
+    "start": "npm run build && electron .",
+    "check:fonts": "node scripts/check-fonts.mjs",
+    "check:offline": "node scripts/check-offline.mjs",
+    "verify": "npm run check:fonts && npm run typecheck && npm run build && npm run check:offline",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
+    "test:e2e": "npm run build && playwright test",
+    "phase1": "npm run verify && npm test && npm run typecheck:e2e && npm run test:e2e"
+  },
+  "dependencies": {
+    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@^13.2.0",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "qrcode": "^1.5.4",
+    "@fontsource/cairo": "^5.2.0",
+    "@fontsource/tajawal": "^5.2.0",
+    "zod": "^4.1.0",
+    "exceljs": "^4.4.0",
+    "@tanstack/react-query": "^5.102.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.10.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.1.0",
+    "concurrently": "^9.2.0",
+    "cross-env": "^10.0.0",
+    "electron": "45.0.0",
+    "electron-builder": "^26.15.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.0",
+    "vitest": "^4.1.10",
+    "wait-on": "^9.0.0",
+    "@types/better-sqlite3": "^7.6.13"
+  }
+}

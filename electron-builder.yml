@@ -1,0 +1,42 @@
+appId: com.example.arabicledger
+productName: Arabic Ledger
+copyright: Arabic Ledger
+directories: { output: release, buildResources: build }
+artifactName: ArabicLedger-Setup-${version}.${ext}
+npmRebuild: false   # better-sqlite3-multiple-ciphers >=13 is Node-API with prebuilt binaries: nothing to recompile per Electron ABI
+compression: normal
+files:
+  - dist/**/*
+  - migrations/**/*
+  - package.json
+  - "!tools/**"          # the vendor license tool and the development signing key never ship
+  - "!**/*.pem"
+  - "!**/*.lic"
+  - "!**/*.alupdate"
+  - "!**/ledger.key*"    # a key file must never be packed by accident
+  - "!tests/**"
+  - "!docs/**"
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"   # native module must live outside the asar
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  # Code signing (needs a certificate you buy — see docs/RELEASE.md): set CSC_LINK (path/URL to the .pfx) and CSC_KEY_PASSWORD in the build
+  # environment and electron-builder signs the app AND the installer. Without them the build still works but Windows SmartScreen will warn.
+  signAndEditExecutable: true
+  verifyUpdateCodeSignature: false      # updates are verified by our own Ed25519 package signature, not by an online updater
+nsis:
+  oneClick: false                       # a real wizard: the owner chooses the folder and sees what happens
+  perMachine: false                     # per user: no administrator rights needed on a shop PC; set true for a shared PC
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Arabic Ledger
+  # THE DATA IS NEVER TOUCHED by install, update or uninstall: it lives in %APPDATA% (userData), not in the program folder.
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  multiLanguageInstaller: true
+  installerLanguages: [ar_SA, en_US]
+  warningsAsErrors: true
+mac:   { target: dmg, category: public.app-category.finance, hardenedRuntime: true }   # notarisation needs an Apple Developer ID (docs/RELEASE.md)
+linux: { target: AppImage, category: Office }
