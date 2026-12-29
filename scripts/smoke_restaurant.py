@@ -18,7 +18,7 @@ def eq(q, args, want):
     assert got == want, f"{q} -> {got!r}, want {want!r}"
 
 co, br = Scope.company, Scope.branch
-expect("kitchen_tickets kept (legacy KDS until step 0.19 repoints it at rest_check_lines)", lambda: eq("SELECT count(*) FROM sqlite_master WHERE name='kitchen_tickets'", (), 1))
+expect("legacy kitchen_tickets dropped by restaurant migration 002", lambda: eq("SELECT count(*) FROM sqlite_master WHERE name='kitchen_tickets'", (), 0))
 expect("locations table never created", lambda: eq("SELECT count(*) FROM sqlite_master WHERE name='locations'", (), 0))
 expect("HQ branch linked to MAIN warehouse + cost center", lambda: eq("SELECT (warehouse_id IS NOT NULL) + (cost_center_id IS NOT NULL) FROM branches WHERE id=?", (br,), 2))
 expect("12 restaurant accounts seeded", lambda: eq("SELECT count(*) FROM accounts WHERE code IN ('1108','1109','2106','2107','4111','4112','4114','4301','4302','4303','5215','5216')", (), 12))
